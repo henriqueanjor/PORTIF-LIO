@@ -1,0 +1,56 @@
+/* ─── Reset e base global ───────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  /* Lenis controla o scroll suave. scroll-behavior:smooth nativo BRIGA com ele
+     (dois motores de scroll ao mesmo tempo = travada nos links de âncora). */
+  scroll-behavior: auto;
+}
+
+body {
+  background: #0a0a0a;
+  color: #fff;
+  overflow-x: hidden;
+  cursor: none;              /* cursor customizado (BlobCursor) */
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; }
+
+/* ─── Layout dos cards de projeto ────────────────────────── */
+.project-card {
+  display: flex;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  max-width: 88%;
+}
+.project-card.is-left  { flex-direction: row; margin-left: 0; }
+.project-card.is-right { flex-direction: row-reverse; margin-left: auto; }
+
+/* ─── Responsivo ─────────────────────────────────────────── */
+@media (max-width: 768px) {
+  body { cursor: auto; }
+
+  .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
+
+  .project-card,
+  .project-card.is-left,
+  .project-card.is-right {
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 100%;
+    margin-left: 0;
+  }
+  .project-card > div { width: 100% !important; }
+
+  .nav-links { gap: 1.1rem !important; }
+}
+
+/* ─── Acessibilidade: respeita quem desativou animações ──── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
