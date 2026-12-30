@@ -1,28 +1,676 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a0a0a" />
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luiz Henrique — Desenvolvedor de Software</title>
+<meta name="description" content="Portfólio de Luiz Henrique: desenvolvedor de software, back-end em Java, C++ e projetos de visão computacional, web e mobile.">
+<meta property="og:title" content="Luiz Henrique — Desenvolvedor de Software">
+<meta property="og:description" content="Back-end em Java, C++ e projetos que rodam no mundo real.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050505'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia' font-size='34' fill='%23C9A84C'%3ELH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Inter+Tight:wght@300..700&family=JetBrains+Mono:wght@300..600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050505;
+  --gold: #C9A84C;
+  --gold-l: #E8C97A;
+  --gold-d: #8B6914;
+  --txt: #EDEAE2;
+  --mut: rgba(237, 234, 226, .56);
+  --line: rgba(201, 168, 76, .22);
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Inter Tight', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+body.locked { overflow: hidden; }
+::selection { background: var(--gold); color: #000; }
+a { color: inherit; text-decoration: none; }
 
-    <title>Luiz Henrique — Desenvolvedor Fullstack</title>
-    <meta name="description" content="Portfólio de Luiz Henrique — desenvolvedor fullstack e estudante de Ciência da Computação. PHP, C++, React, MySQL." />
+/* ---------- camadas fixas ---------- */
+#warp { position: fixed; inset: 0; z-index: 0; }
+#viewport { position: fixed; inset: 0; z-index: 1; perspective: 1000px; overflow: hidden; pointer-events: none; }
+#world { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+.layer { position: absolute; left: 0; top: 0; transform-style: preserve-3d; will-change: transform, opacity; visibility: hidden; pointer-events: none; }
+.layer.live { pointer-events: auto; }
+#space { position: relative; z-index: -1; }
+.vignette { position: fixed; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75) 100%); }
+.grain { position: fixed; inset: -50%; z-index: 3; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1s steps(6) infinite; }
+@keyframes grain { 0%{transform:translate(0,0)} 33%{transform:translate(-3%,2%)} 66%{transform:translate(2%,-3%)} 100%{transform:translate(0,0)} }
 
-    <!-- Como o link aparece no WhatsApp / LinkedIn -->
-    <meta property="og:title" content="Luiz Henrique — Desenvolvedor Fullstack" />
-    <meta property="og:description" content="Construindo sistemas que vivem na interseção entre lógica e artesanato." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+/* ---------- interface ---------- */
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
+  padding: 22px clamp(18px, 4vw, 48px); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mut);
+  opacity: 0; transition: opacity 1s .4s; }
+body.ready .nav, body.ready .hud, body.ready .depth { opacity: 1; }
+.mono-logo { font-family: var(--serif); font-size: 22px; letter-spacing: 0; color: var(--gold); text-transform: none; }
+.nav a:hover { color: var(--gold-l); }
+.nav .links { display: flex; gap: 26px; }
 
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230a0a0a'/><text x='50' y='72' font-size='62' font-family='Georgia,serif' font-style='italic' font-weight='700' fill='white' text-anchor='middle'>L</text></svg>" />
+.hud { position: fixed; right: clamp(14px, 3vw, 40px); top: 50%; transform: translateY(-50%); z-index: 10; display: flex; flex-direction: column; gap: 14px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: 0; transition: opacity 1s .6s; }
+.hud button { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: flex-end; gap: 10px; color: rgba(237,234,226,.32); transition: color .4s; }
+.hud button::after { content: ''; width: 18px; height: 1px; background: currentColor; transition: width .4s; }
+.hud button.on { color: var(--gold-l); }
+.hud button.on::after { width: 34px; }
+.hud button:hover { color: var(--txt); }
 
-    <!-- Fonte carregada aqui (mais rápido que @import dentro do CSS) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+.depth { position: fixed; left: clamp(18px, 4vw, 48px); bottom: 26px; z-index: 10; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: var(--mut); opacity: 0; transition: opacity 1s .6s; }
+.depth b { color: var(--gold-l); font-weight: 500; }
+.bar { position: fixed; left: 0; bottom: 0; height: 2px; width: 100%; z-index: 10; background: linear-gradient(90deg, var(--gold-d), var(--gold-l)); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* ---------- loader ---------- */
+#loader { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; transition: opacity .9s ease, visibility .9s; }
+#loader.out { opacity: 0; visibility: hidden; }
+.ld { text-align: center; }
+.ld .mark { font-family: var(--serif); font-size: 54px; color: var(--gold); }
+.ld .count { font-family: var(--mono); font-size: 12px; letter-spacing: .3em; color: var(--mut); margin-top: 18px; }
+.ld .track { width: 180px; height: 1px; background: rgba(255,255,255,.1); margin: 16px auto 0; overflow: hidden; }
+.ld .fill { height: 100%; width: 0; background: var(--gold); }
+
+/* ---------- cursor ---------- */
+.cur, .ring { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; border-radius: 50%; }
+.cur { width: 6px; height: 6px; background: var(--gold-l); margin: -3px 0 0 -3px; }
+.ring { width: 38px; height: 38px; border: 1px solid rgba(232,201,122,.55); margin: -19px 0 0 -19px; transition: width .3s, height .3s, margin .3s, background .3s; }
+.ring.big { width: 74px; height: 74px; margin: -37px 0 0 -37px; background: rgba(201,168,76,.08); }
+@media (hover: none) { .cur, .ring { display: none; } }
+@media (hover: hover) { body, a, button { cursor: none; } }
+
+/* ---------- conteúdo das camadas ---------- */
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.hero { width: min(1300px, 94vw); text-align: center; }
+.hero h1 { font-family: var(--serif); font-weight: 400; line-height: .86; margin: 22px 0 26px; font-size: clamp(64px, 13vw, 230px); letter-spacing: -.03em; }
+.hero h1 .row { display: block; overflow: hidden; padding-bottom: .06em; }
+.hero h1 .ch { display: inline-block; transform: translateY(110%); filter: blur(12px); opacity: 0; }
+body.intro .hero h1 .ch { animation: up 1.3s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i) * 55ms + .1s); }
+@keyframes up { to { transform: none; filter: none; opacity: 1; } }
+.gold, .goldrow .ch { background: linear-gradient(100deg, var(--gold-d), var(--gold-l) 45%, var(--gold) 60%, var(--gold-d)); -webkit-background-clip: text; background-clip: text; color: transparent; font-style: italic; }
+.goldrow .ch { padding-right: .04em; }
+.hero p { font-size: clamp(15px, 1.4vw, 19px); color: var(--mut); margin: 0; opacity: 0; transition: opacity 1.2s 1.2s; }
+body.intro .hero p, body.intro .hint, body.intro .hero .eyebrow { opacity: 1; }
+.hero .eyebrow { opacity: 0; transition: opacity 1s .3s; }
+.hint { margin-top: 54px; font-family: var(--mono); font-size: 11px; letter-spacing: .3em; color: var(--mut); opacity: 0; transition: opacity 1s 1.8s; }
+.hint i { display: block; width: 1px; height: 54px; margin: 14px auto 0; background: linear-gradient(var(--gold), transparent); animation: drip 2s infinite; transform-origin: top; }
+@keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+.statement { width: min(1100px, 90vw); text-align: center; font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 6vw, 96px); line-height: 1.02; letter-spacing: -.02em; }
+.statement em { color: var(--gold-l); }
+
+.about { width: min(760px, 88vw); }
+.about h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 4.4vw, 64px); margin: 16px 0 22px; line-height: 1.05; }
+.about p { color: var(--mut); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.7; margin: 0 0 14px; }
+.about .facts { display: flex; gap: clamp(18px, 4vw, 54px); margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.about .facts b { display: block; font-family: var(--serif); font-size: clamp(30px, 3vw, 44px); font-weight: 400; color: var(--gold-l); }
+.about .facts span { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+
+.title { font-family: var(--serif); font-weight: 700; font-size: clamp(64px, 12vw, 230px); letter-spacing: -.04em; line-height: 1; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(201,168,76,.75); }
+.title small { display: block; text-align: center; font-family: var(--mono); font-weight: 400; font-size: 13px; letter-spacing: .4em; -webkit-text-stroke: 0; color: var(--gold); margin-bottom: 14px; }
+
+.card { width: min(520px, 84vw); padding: clamp(24px, 3vw, 38px); border: 1px solid var(--line); border-radius: 18px;
+  background: linear-gradient(160deg, rgba(20,18,12,.92), rgba(8,8,8,.92)); box-shadow: 0 40px 120px rgba(0,0,0,.6), inset 0 1px 0 rgba(232,201,122,.08);
+  transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s; transform-style: preserve-3d; }
+.card:hover { border-color: rgba(232,201,122,.55); }
+.card .when { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; color: var(--gold); }
+.card h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 2.8vw, 40px); margin: 12px 0 4px; line-height: 1.1; }
+.card .where { color: var(--gold-l); font-size: 15px; margin-bottom: 16px; }
+.card p { color: var(--mut); line-height: 1.7; margin: 0; font-size: 16px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.tags span { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 6px 11px; border-radius: 99px; border: 1px solid var(--line); color: var(--gold-l); }
+
+.project { width: min(620px, 88vw); padding: 0; overflow: hidden; }
+.project .art { height: clamp(170px, 22vw, 260px); position: relative; overflow: hidden; display: grid; place-items: center; border-bottom: 1px solid var(--line); }
+.project .art::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(201,168,76,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,.09) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(circle at center, #000 20%, transparent 75%); -webkit-mask-image: radial-gradient(circle at center, #000 20%, transparent 75%); }
+.project .art .glyph { position: relative; font-family: var(--serif); font-size: clamp(64px, 8vw, 110px); color: var(--gold-l); text-shadow: 0 0 40px rgba(232,201,122,.45); }
+.project .art .num { position: absolute; left: 22px; top: 18px; font-family: var(--mono); font-size: 12px; letter-spacing: .2em; color: var(--gold); }
+.project .body { padding: clamp(22px, 2.6vw, 34px); }
+.a1 { background: radial-gradient(circle at 30% 30%, rgba(201,168,76,.35), transparent 55%), radial-gradient(circle at 80% 80%, rgba(120,90,20,.4), transparent 50%), #0b0a07; }
+.a2 { background: conic-gradient(from 200deg at 50% 50%, #0b0a07, rgba(201,168,76,.4), #0b0a07 40%, rgba(232,201,122,.25), #0b0a07); }
+.a3 { background: repeating-conic-gradient(rgba(201,168,76,.18) 0 25%, transparent 0 50%) 50% / 56px 56px, #0a0906; }
+.a4 { background: linear-gradient(135deg, rgba(201,168,76,.28), transparent 40%), linear-gradient(315deg, rgba(139,105,20,.45), transparent 50%), #0b0a07; }
+.a5 { background: radial-gradient(circle at 50% 50%, rgba(232,201,122,.5), rgba(201,168,76,.12) 22%, transparent 45%), #050505; }
+
+.stack { width: min(900px, 90vw); text-align: center; }
+.edu { width: min(1080px, 92vw); text-align: center; }
+.edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; text-align: left; }
+.edu-grid .card { width: auto; }
+@media (max-width: 760px) { .edu-grid { grid-template-columns: 1fr; gap: 14px; } .edu-grid .card { padding: 20px; } .edu-grid .card p { display: none; } }
+.stack h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 4.4vw, 62px); margin: 14px 0 34px; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.chips span { font-family: var(--mono); font-size: clamp(13px, 1.2vw, 16px); padding: 12px 20px; border: 1px solid var(--line); border-radius: 99px; background: rgba(10,10,10,.8); transition: all .35s; }
+.chips span:hover { border-color: var(--gold); color: #000; background: var(--gold-l); transform: translateY(-4px); }
+.chips span.main { border-color: rgba(232,201,122,.6); color: var(--gold-l); }
+
+.contact { width: min(1100px, 92vw); text-align: center; }
+.contact h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 8vw, 140px); line-height: .95; margin: 18px 0 40px; letter-spacing: -.03em; }
+.btn { display: inline-flex; align-items: center; gap: 12px; padding: 20px 34px; border-radius: 99px; background: var(--gold); color: #0a0a0a; font-weight: 600; font-size: clamp(15px, 1.3vw, 18px); transition: background .3s; }
+.btn:hover { background: var(--gold-l); }
+.socials { display: flex; justify-content: center; gap: 34px; margin-top: 34px; font-family: var(--mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+.socials a { color: var(--mut); border-bottom: 1px solid transparent; padding-bottom: 4px; transition: all .3s; }
+.socials a:hover { color: var(--gold-l); border-color: var(--gold); }
+.foot { margin-top: 60px; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: rgba(237,234,226,.3); }
+
+@media (max-width: 760px) {
+  .grain { display: none; }
+  .nav .links { display: none; }
+  .hud { display: none; }
+}
+</style>
+</head>
+<body class="locked">
+
+<div id="loader"><div class="ld"><div class="mark">LH</div><div class="count" id="count">000</div><div class="track"><div class="fill" id="fill"></div></div></div></div>
+
+<canvas id="warp"></canvas>
+
+<div id="viewport"><div id="world">
+
+  <!-- 0 · HERO -->
+  <section class="layer hero" data-label="inicio">
+    <div class="eyebrow">Desenvolvedor de software</div>
+    <h1><span class="row" data-split>LUIZ</span><span class="row goldrow" data-split>Henrique</span></h1>
+    <p>Back-end em Java · C++ por paixão · projetos que rodam no mundo real</p>
+    <div class="hint">ROLE PARA ENTRAR<i></i></div>
+  </section>
+
+  <!-- 1 · FRASE -->
+  <section class="layer statement">
+    Código que sai do papel<br>e <em>roda no mundo real.</em>
+  </section>
+
+  <!-- 2 · SOBRE -->
+  <section class="layer about" data-label="sobre">
+    <div class="eyebrow">Sobre mim</div>
+    <h2>Do suporte de rede ao código que vai para produção.</h2>
+    <p>Sou estudante de Ciência da Computação e já trabalhei dos dois lados da tecnologia: desenvolvendo app e site em equipe, e resolvendo problema de rede direto com o cliente.</p>
+    <p>Hoje meu foco é <span style="color:var(--gold-l)">back-end em Java</span>. O C++ fica para quando eu quero chegar perto do hardware: visão computacional na GPU, desempenho e sistemas embarcados.</p>
+    <div class="facts">
+      <div><b>3+</b><span>anos em tecnologia</span></div>
+      <div><b>2</b><span>anos como dev em equipe</span></div>
+      <div><b>PT · EN</b><span>currículo bilíngue</span></div>
+    </div>
+  </section>
+
+  <!-- FORMAÇÃO -->
+  <section class="layer edu" data-label="formacao">
+    <div class="eyebrow">Formação</div>
+    <div class="edu-grid">
+      <div class="card tilt">
+        <div class="when">ATUAL · EM ANDAMENTO</div>
+        <h3>Ciência da Computação</h3>
+        <div class="where">Centro Universitário Unipê · João Pessoa</div>
+        <p>Graduação em andamento, com foco em back-end, estruturas de dados e engenharia de software.</p>
+      </div>
+      <div class="card tilt">
+        <div class="when">PERÍODOS ANTERIORES</div>
+        <h3>Ciência da Computação</h3>
+        <div class="where">Universidade Católica de Pernambuco · UNICAP, Recife</div>
+        <p>Onde comecei a graduação e cursei os primeiros períodos antes da transferência.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TÍTULO EXPERIÊNCIA -->
+  <section class="layer title" data-label="experiencia"><small>CAPÍTULO 01</small>EXPERIÊNCIA</section>
+
+  <!-- 4..6 · EXPERIÊNCIAS -->
+  <section class="layer" data-x="-17"><div class="card tilt">
+    <div class="when">2023 — 2025 · CLT</div>
+    <h3>Desenvolvedor</h3>
+    <div class="where">Connect · provedor de internet, Recife</div>
+    <p>Em uma equipe de três pessoas, desenvolvi o aplicativo iOS e o site institucional da empresa.</p>
+    <div class="tags"><span>iOS</span><span>Web</span><span>Trabalho em equipe</span></div>
+  </div></section>
+
+  <section class="layer" data-x="17"><div class="card tilt">
+    <div class="when">2025 — 2026 · REMOTO</div>
+    <h3>Analista de suporte técnico</h3>
+    <div class="where">Provedor de internet</div>
+    <p>Configuração de roteadores e PPPoE, diagnóstico de conexão e atendimento direto ao cliente.</p>
+    <div class="tags"><span>Redes</span><span>PPPoE</span><span>Atendimento</span></div>
+  </div></section>
+
+  <section class="layer" data-x="-17"><div class="card tilt">
+    <div class="when">FREELANCE · 3 MESES</div>
+    <h3>Instalação de CFTV</h3>
+    <div class="where">Sistemas de câmeras de segurança</div>
+    <p>Instalação e configuração de câmeras e gravadores em rede, do cabeamento ao acesso remoto.</p>
+    <div class="tags"><span>CFTV</span><span>Redes</span><span>Hardware</span></div>
+  </div></section>
+
+  <!-- 7 · TÍTULO PROJETOS -->
+  <section class="layer title" data-label="projetos"><small>CAPÍTULO 02</small>PROJETOS</section>
+
+  <!-- 8..12 · PROJETOS -->
+  <section class="layer" data-x="22"><div class="card project tilt">
+    <div class="art a1"><span class="num">001</span><span class="glyph">iOS</span></div>
+    <div class="body">
+      <h3>App iOS & site — Connect</h3>
+      <p>Aplicativo e site institucional de um provedor de internet, feitos em equipe durante dois anos de trabalho como desenvolvedor.</p>
+      <div class="tags"><span>iOS</span><span>Web</span><span>Produto real</span></div>
+    </div>
+  </div></section>
+
+  <section class="layer" data-x="-22"><div class="card project tilt">
+    <div class="art a2"><span class="num">002</span><span class="glyph">◎</span></div>
+    <div class="body">
+      <h3>Visão computacional na GPU</h3>
+      <p>Detecção de objetos em tempo real com YOLO exportado para ONNX e acelerado com DirectML numa GPU AMD, sem depender de CUDA.</p>
+      <div class="tags"><span>YOLO</span><span>ONNX</span><span>DirectML</span><span>GPU AMD</span></div>
+    </div>
+  </div></section>
+
+  <section class="layer" data-x="22"><div class="card project tilt">
+    <div class="art a3"><span class="num">003</span><span class="glyph">♞</span></div>
+    <div class="body">
+      <h3>Cadrez — xadrez com Stockfish</h3>
+      <p>Aplicativo desktop em Python que integra o motor Stockfish, empacotado como executável para Windows.</p>
+      <div class="tags"><span>Python</span><span>Stockfish</span><span>PyInstaller</span></div>
+    </div>
+  </div></section>
+
+  <section class="layer" data-x="-22"><div class="card project tilt">
+    <div class="art a4"><span class="num">004</span><span class="glyph">▣</span></div>
+    <div class="body">
+      <h3>Portaria digital</h3>
+      <p>App web de controle de portaria criado para um condomínio real e pensado para escalar para outros condomínios.</p>
+      <div class="tags"><span>Web app</span><span>JavaScript</span><span>Produto</span></div>
+    </div>
+  </div></section>
+
+  <section class="layer" data-x="22"><div class="card project tilt">
+    <div class="art a5"><span class="num">005</span><span class="glyph">✦</span></div>
+    <div class="body">
+      <h3>Galáxia — simulador de gravidade</h3>
+      <p>Milhares de estrelas e buracos negros a 60 fps no navegador, com física de órbitas e JavaScript puro, sem bibliotecas.</p>
+      <div class="tags"><span>JavaScript</span><span>Canvas</span><span>Física</span></div>
+    </div>
+  </div></section>
+
+  <!-- 13 · STACK -->
+  <section class="layer stack" data-label="stack">
+    <div class="eyebrow">Capítulo 03 · Ferramentas</div>
+    <h2>O que eu uso para construir</h2>
+    <div class="chips">
+      <span class="main">Java</span><span class="main">C++</span><span>Python</span><span>JavaScript</span><span>React</span>
+      <span>HTML & CSS</span><span>SQL</span><span>Git</span><span>ONNX · DirectML</span><span>Redes & PPPoE</span><span>Arduino</span>
+    </div>
+  </section>
+
+  <!-- 14 · CONTATO -->
+  <section class="layer contact" data-label="contato">
+    <div class="eyebrow">Capítulo final</div>
+    <h2>Vamos construir<br><span class="gold">algo juntos?</span></h2>
+    <a class="btn mag" href="mailto:ldl.anjos228.lha@gmail.com">ldl.anjos228.lha@gmail.com <span>→</span></a>
+    <div class="socials">
+      <a class="mag" href="https://github.com/henriqueanjor" target="_blank" rel="noopener">GitHub</a>
+      <a class="mag" href="https://www.linkedin.com/in/luiz-henrique-409604225/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <div class="foot">© LUIZ HENRIQUE</div>
+  </section>
+
+</div></div>
+
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<nav class="nav">
+  <span class="mono-logo">LH</span>
+  <div class="links">
+    <a href="https://github.com/henriqueanjor" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/luiz-henrique-409604225/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="mailto:ldl.anjos228.lha@gmail.com">Contato</a>
+  </div>
+</nav>
+<div class="hud" id="hud"></div>
+<div class="depth">PROFUNDIDADE <b id="depth">0000</b> m</div>
+<div class="bar" id="bar"></div>
+<div class="cur" id="cur"></div><div class="ring" id="ring"></div>
+
+<div id="space"></div>
+
+<script>
+'use strict';
+/* ===================================================================
+   PORTFÓLIO 3D — o scroll move uma "câmera" para dentro da tela.
+   Cada <section class="layer"> fica numa profundidade diferente (eixo Z).
+   =================================================================== */
+const SPEED = 1.6;     // quanto de Z a câmera anda por pixel de scroll
+const GAP   = 1300;    // distância entre as camadas
+const FOCUS = 200;     // distância em que uma camada fica "em foco"
+const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const world = document.getElementById('world');
+const space = document.getElementById('space');
+const layers = [...document.querySelectorAll('.layer')].map((el, i) => ({
+  el, i, z: i * GAP, x: parseFloat(el.dataset.x || 0), shown: false, label: el.dataset.label
+}));
+
+/* ---------- divide o nome em letras para a animação de entrada ---------- */
+let letra = 0;
+document.querySelectorAll('[data-split]').forEach(row => {
+  row.innerHTML = [...row.textContent].map(c => `<span class="ch" style="--i:${letra++}">${c}</span>`).join('');
+});
+
+/* ---------- HUD de seções ---------- */
+const nomes = { inicio: 'Início', sobre: 'Sobre', formacao: 'Formação', experiencia: 'Experiência', projetos: 'Projetos', stack: 'Stack', contato: 'Contato' };
+const hud = document.getElementById('hud');
+const marcos = layers.filter(l => l.label).map(l => {
+  const b = document.createElement('button');
+  b.textContent = nomes[l.label];
+  b.addEventListener('click', () => scrollTo({ top: l.z / SPEED, behavior: 'auto' }));
+  hud.appendChild(b);
+  return { l, b };
+});
+
+/* ---------- tamanho da área de scroll ---------- */
+let maxScroll = 0;
+function layout() {
+  maxScroll = layers[layers.length - 1].z / SPEED;
+  space.style.height = (maxScroll + innerHeight) + 'px';
+  cosmos.resize();
+}
+
+/* ---------- visibilidade: aparece de longe, some ao passar pela câmera ---------- */
+function visibilidade(rel) {
+  if (rel > 3000 || rel < -420) return 0;
+  if (rel > 560) return Math.pow((3000 - rel) / 2440, 4.5) * 0.8;   // ao longe: bem fraquinho
+  if (rel < 140) return Math.max(0, (rel + 420) / 560);              // passando pela câmera
+  return 1;
+}
+const deslocX = l => (innerWidth < 760 ? 0 : l.x * innerWidth / 100);
+
+/* ---------- mouse: cursor, parallax e efeito magnético ---------- */
+const cur = document.getElementById('cur'), ring = document.getElementById('ring');
+let mxT = 0, myT = 0, mx = 0, my = 0, px = innerWidth / 2, py = innerHeight / 2, rx = px, ry = py;
+addEventListener('mousemove', e => {
+  px = e.clientX; py = e.clientY;
+  mxT = px / innerWidth - 0.5; myT = py / innerHeight - 0.5;
+  cur.style.transform = `translate(${px}px,${py}px)`;
+});
+document.addEventListener('mouseover', e => { if (e.target.closest('a,button,.tilt,.chips span')) ring.classList.add('big'); });
+document.addEventListener('mouseout',  e => { if (e.target.closest('a,button,.tilt,.chips span')) ring.classList.remove('big'); });
+
+document.querySelectorAll('.tilt').forEach(c => {
+  c.addEventListener('mousemove', e => {
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    c.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 12}deg) translateZ(30px)`;
+  });
+  c.addEventListener('mouseleave', () => { c.style.transform = ''; });
+});
+document.querySelectorAll('.mag').forEach(m => {
+  m.addEventListener('mousemove', e => {
+    const r = m.getBoundingClientRect();
+    m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.3}px, ${(e.clientY - r.top - r.height / 2) * 0.4}px)`;
+  });
+  m.addEventListener('mouseleave', () => { m.style.transform = ''; });
+});
+
+/* ---------- fundo: nebulosa + galáxia espiral + estrelas, tudo num canvas só ----------
+   A nebulosa é desenhada UMA vez numa imagem fora da tela e depois só é girada/ampliada,
+   por isso fica leve. A galáxia e as estrelas reagem ao scroll e ao mouse. */
+const cosmos = (() => {
+  const cv = document.getElementById('warp'), ctx = cv.getContext('2d');
+  const movel = matchMedia('(max-width: 760px), (hover: none)').matches;
+  const DPR = Math.min(devicePixelRatio || 1, movel ? 1.25 : 1.5);
+  let W = 0, H = 0, M = 0, G = 0;
+  let qualidade = 1, lentos = 0, ultimoT = 0, giroExtra = 0, proximaCadente = 3000;
+  const cadentes = [];
+
+  // gerador aleatório com semente: a nebulosa sai sempre igual
+  function rng(seed) {
+    return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function bolha(g, x, y, raio, cor, a) {
+    const gr = g.createRadialGradient(x, y, 0, x, y, raio);
+    gr.addColorStop(0, `rgba(${cor},${a})`); gr.addColorStop(1, `rgba(${cor},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, raio, 0, 6.283); g.fill();
+  }
+
+  /* 1) NEBULOSA — filamentos de gás coloridos, poeira escura e galáxias distantes */
+  const neb = (() => {
+    const S = movel ? 720 : 1200;
+    const c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), r = rng(11);
+    const cores = ['92,40,150', '28,86,118', '201,168,76', '176,92,38', '136,38,96', '60,60,170'];
+    g.globalCompositeOperation = 'lighter';
+    for (let f = 0; f < 8; f++) {
+      const cor = cores[f % cores.length];
+      let x = S * (0.25 + r() * 0.5), y = S * (0.25 + r() * 0.5), ang = r() * 6.283;
+      for (let i = 0; i < 50; i++) {
+        ang += (r() - 0.5) * 0.8;
+        x += Math.cos(ang) * S * 0.016; y += Math.sin(ang) * S * 0.016;
+        bolha(g, x, y, S * (0.035 + r() * 0.1), cor, 0.035 + r() * 0.06);
+      }
+    }
+    bolha(g, S / 2, S / 2, S * 0.5, '40,30,70', 0.12);
+    g.globalCompositeOperation = 'destination-out';               // faixas de poeira
+    for (let i = 0; i < 70; i++) bolha(g, r() * S, r() * S, S * (0.01 + r() * 0.05), '0,0,0', 0.3);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) {                                 // galáxias distantes
+      g.save(); g.translate(S * (0.1 + r() * 0.8), S * (0.1 + r() * 0.8)); g.rotate(r() * 3.14); g.scale(1, 0.32);
+      bolha(g, 0, 0, S * 0.03, '255,232,196', 0.5); g.restore();
+    }
+    for (let i = 0; i < 600; i++) {                               // estrelas dentro do gás
+      g.fillStyle = `rgba(255,242,224,${(r() * 0.55).toFixed(2)})`;
+      const s = r() < 0.05 ? 2 : 1; g.fillRect(r() * S, r() * S, s, s);
+    }
+    return c;
+  })();
+
+  /* 2) GALÁXIA ESPIRAL — pontos num disco com 2 braços; giro diferencial (centro gira mais rápido) */
+  const CORES_GAL = ['rgba(255,228,180,.85)', 'rgba(232,201,122,.75)', 'rgba(188,208,255,.75)', 'rgba(255,170,150,.7)'];
+  const galaxia = (() => {
+    const r = rng(5), n = movel ? 1100 : 2600, arr = [];
+    for (let i = 0; i < n; i++) {
+      const t = Math.pow(r(), 0.75), raio = 0.04 + t * 0.96;
+      const difusa = r() < 0.28;
+      const a = difusa ? r() * 6.283 : (i % 2) * Math.PI + Math.log(raio / 0.04) * 1.65 + (r() - 0.5) * (0.25 + 0.45 * (1 - t));
+      const c = raio < 0.16 ? 0 : (r() < 0.08 ? 3 : (r() < 0.5 ? 1 : 2));
+      arr.push({ r: raio, a, h: (r() - 0.5) * 0.06 * (1 - t), c, s: r() < 0.05 ? 2 : 1.1 });
+    }
+    return arr;
+  })();
+  const baldes = CORES_GAL.map(() => []);
+
+  /* 3) ESTRELAS de fundo (cintilam, parallax com o scroll) e 4) estrelas brilhantes com raios */
+  const COR_EST = ['#f3efe6', '#e8c97a', '#bcd0ff', '#ffb9a0'];
+  const fundo = Array.from({ length: movel ? 200 : 420 }, () => ({
+    x: Math.random(), y: Math.random(), z: Math.random(), f: Math.random() * 6.283,
+    v: 0.6 + Math.random() * 2.2, c: COR_EST[Math.random() < 0.7 ? 0 : 1 + (Math.random() * 3 | 0)] }));
+  const brilhantes = Array.from({ length: movel ? 6 : 12 }, () => ({
+    x: Math.random(), y: Math.random(), f: Math.random() * 6.283, v: 0.4 + Math.random(), t: 0.6 + Math.random() * 0.8 }));
+
+  /* 5) HIPERESPAÇO — riscos que aparecem quando o scroll é rápido */
+  const warp = Array.from({ length: movel ? 90 : 180 }, () => nova(true));
+  function nova(longe) { return { x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 2, z: longe ? Math.random() : 1 }; }
+
+  function resize() {
+    W = innerWidth; H = innerHeight; M = Math.min(W, H); G = Math.max(W, H);
+    cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  const suave = p => p * p * (3 - 2 * p);
+
+  function draw(vel, p, t) {
+    // qualidade adaptativa: se o aparelho engasgar, desenha menos pontos da galáxia
+    const dt = t - ultimoT; ultimoT = t;
+    if (dt > 26) { if (++lentos > 45) { qualidade = Math.max(0.35, qualidade - 0.15); lentos = 0; } } else lentos = Math.max(0, lentos - 1);
+
+    const ox = mx * 40, oy = my * 40, e = suave(p);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+
+    // nebulosa: gira e se aproxima conforme você rola
+    const ns = G * (1.05 + p * 0.75);
+    ctx.save();
+    ctx.translate(W * 0.5 - ox * 0.5, H * (0.48 - p * 0.12) - oy * 0.5);
+    ctx.rotate(-0.4 + p * 1.1 + t * 0.000012);
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(neb, -ns / 2, -ns / 2, ns, ns);
+    ctx.restore();
+
+    // estrelas de fundo
+    const tt = t * 0.001;
+    for (const s of fundo) {
+      const y = ((s.y * H - p * H * 1.6 * s.z - oy * s.z) % H + H) % H;
+      const x = s.x * W - ox * s.z;
+      ctx.globalAlpha = (0.3 + 0.7 * Math.abs(Math.sin(tt * s.v + s.f))) * (0.35 + s.z * 0.65);
+      ctx.fillStyle = s.c;
+      const k = 0.5 + s.z * 1.4; ctx.fillRect(x, y, k, k);
+    }
+
+    // galáxia: começa pequena num canto e vem para o centro, crescendo e inclinando
+    const gx = W * (0.74 - 0.24 * e) - ox * 1.2, gy = H * (0.7 - 0.2 * e) - oy * 1.2;
+    const gs = M * (0.3 + 0.55 * e) * (movel ? 1.15 : 1);
+    const incl = Math.cos(1.2 - e * 0.8);              // achatamento: de lado -> mais de frente
+    giroExtra += vel * 0.00012;
+    const giro = t * 0.00005 + p * 3 + giroExtra;
+    const ori = -0.45 + p * 0.5, co = Math.cos(ori), si = Math.sin(ori);
+    ctx.globalAlpha = 0.55 + 0.25 * e;
+    const nucleo = ctx.createRadialGradient(gx, gy, 0, gx, gy, gs * 0.42);
+    nucleo.addColorStop(0, 'rgba(255,226,170,.55)'); nucleo.addColorStop(0.3, 'rgba(232,170,90,.16)'); nucleo.addColorStop(1, 'rgba(232,170,90,0)');
+    ctx.fillStyle = nucleo; ctx.beginPath(); ctx.arc(gx, gy, gs * 0.42, 0, 6.283); ctx.fill();
+    for (const b of baldes) b.length = 0;
+    const n = Math.floor(galaxia.length * qualidade);
+    for (let i = 0; i < n; i++) {
+      const q = galaxia[i];
+      const a = q.a + giro * (1.35 - q.r * 0.75);
+      const x = Math.cos(a) * q.r * gs, y = (Math.sin(a) * q.r * incl + q.h) * gs;
+      baldes[q.c].push(gx + x * co - y * si, gy + x * si + y * co, q.s);
+    }
+    for (let c = 0; c < baldes.length; c++) {
+      const b = baldes[c]; if (!b.length) continue;
+      ctx.fillStyle = CORES_GAL[c]; ctx.beginPath();
+      for (let j = 0; j < b.length; j += 3) ctx.rect(b[j], b[j + 1], b[j + 2], b[j + 2]);
+      ctx.fill();
+    }
+
+    // estrelas brilhantes com raios de difração
+    for (const s of brilhantes) {
+      const x = s.x * W - ox * 0.8, y = ((s.y * H - p * H * 0.9 - oy * 0.8) % H + H) % H;
+      const a = 0.45 + 0.55 * Math.abs(Math.sin(tt * s.v + s.f)), L = 9 * s.t * (0.7 + a * 0.6);
+      ctx.globalAlpha = a;
+      bolha(ctx, x, y, L * 1.3, '232,201,122', 0.35);
+      ctx.strokeStyle = 'rgba(255,240,215,.8)'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(x - L, y); ctx.lineTo(x + L, y); ctx.moveTo(x, y - L); ctx.lineTo(x, y + L); ctx.stroke();
+    }
+
+    // hiperespaço: só aparece de verdade quando você rola rápido
+    const forca = Math.min(1, Math.abs(vel) / 30);
+    const v = (reduz ? 0.0005 : 0.0012) + Math.min(Math.abs(vel), 120) * 0.00025;
+    const f = G * 0.5, cx = W / 2 - ox, cy = H / 2 - oy;
+    ctx.globalAlpha = 0.12 + 0.88 * forca;
+    ctx.strokeStyle = 'rgba(240,226,190,.9)';
+    ctx.beginPath();
+    for (const s of warp) {
+      const z0 = s.z; s.z -= v;
+      if (s.z <= 0.03) { Object.assign(s, nova(false)); continue; }
+      const x1 = cx + s.x / z0 * f * 0.5, y1 = cy + s.y / z0 * f * 0.5;
+      const x2 = cx + s.x / s.z * f * 0.5, y2 = cy + s.y / s.z * f * 0.5;
+      if (x2 < -40 || x2 > W + 40 || y2 < -40 || y2 > H + 40) { Object.assign(s, nova(false)); continue; }
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    }
+    ctx.lineWidth = 1; ctx.stroke();
+
+    // estrelas cadentes de vez em quando
+    if (!reduz && t > proximaCadente) {
+      proximaCadente = t + 5000 + Math.random() * 7000;
+      cadentes.push({ x: Math.random() * W * 0.8 + W * 0.1, y: Math.random() * H * 0.4, vx: -(4 + Math.random() * 3), vy: 2 + Math.random() * 2, vida: 1 });
+    }
+    for (let i = cadentes.length - 1; i >= 0; i--) {
+      const c = cadentes[i];
+      c.x += c.vx; c.y += c.vy; c.vida -= 0.018;
+      if (c.vida <= 0) { cadentes.splice(i, 1); continue; }
+      const gr = ctx.createLinearGradient(c.x, c.y, c.x - c.vx * 16, c.y - c.vy * 16);
+      gr.addColorStop(0, 'rgba(255,244,220,.9)'); gr.addColorStop(1, 'rgba(255,244,220,0)');
+      ctx.globalAlpha = c.vida; ctx.strokeStyle = gr; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x - c.vx * 16, c.y - c.vy * 16); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  return { resize, draw };
+})();
+
+/* ---------- loop principal ---------- */
+let atual = 0;
+const bar = document.getElementById('bar'), depth = document.getElementById('depth');
+
+function quadro() {
+  const anterior = atual;
+  atual += (scrollY - atual) * 0.085;               // scroll suave (inércia)
+  if (Math.abs(scrollY - atual) < 0.05) atual = scrollY;
+  const vel = (atual - anterior) * SPEED;
+  const camZ = atual * SPEED - FOCUS;
+
+  mx += (mxT - mx) * 0.06; my += (myT - my) * 0.06;
+  world.style.transform = `rotateX(${-my * 2.2}deg) rotateY(${mx * 3}deg)`;
+
+  let maisPerto = 0, menor = Infinity;
+  for (const l of layers) {
+    const rel = l.z - camZ;
+    if (Math.abs(rel - FOCUS) < menor) { menor = Math.abs(rel - FOCUS); maisPerto = l.i; }
+    const o = visibilidade(rel);
+    if (o <= 0) {
+      if (l.shown) { l.el.style.visibility = 'hidden'; l.shown = false; l.el.classList.remove('live'); }
+      continue;
+    }
+    if (!l.shown) { l.el.style.visibility = 'visible'; l.shown = true; }
+    l.el.style.opacity = o.toFixed(3);
+    const desfoque = rel > 560 ? Math.min(10, (rel - 560) / 200) : 0;   // profundidade de campo
+    if (Math.abs(desfoque - (l.blur || 0)) > 0.2) { l.blur = desfoque; l.el.style.filter = desfoque > 0.3 ? `blur(${desfoque.toFixed(1)}px)` : ''; }
+    l.el.style.transform = `translate(-50%,-50%) translate3d(${deslocX(l)}px,0,${-rel}px)`;
+    l.el.classList.toggle('live', rel > -60 && rel < 900);
+  }
+
+  for (const m of marcos) m.b.classList.remove('on');
+  const ativo = [...marcos].reverse().find(m => m.l.i <= maisPerto);
+  if (ativo) ativo.b.classList.add('on');
+
+  bar.style.transform = `scaleX(${maxScroll ? atual / maxScroll : 0})`;
+  depth.textContent = String(Math.round(Math.max(0, camZ + FOCUS) / 10)).padStart(4, '0');
+  ring.style.transform = `translate(${(rx += (px - rx) * 0.18)}px,${(ry += (py - ry) * 0.18)}px)`;
+
+  cosmos.draw(vel, maxScroll ? atual / maxScroll : 0, performance.now());
+  requestAnimationFrame(quadro);
+}
+
+/* ---------- abertura: contador, depois o nome entra ---------- */
+function abertura() {
+  const count = document.getElementById('count'), fill = document.getElementById('fill');
+  const t0 = performance.now(), dur = reduz ? 300 : 1700;
+  (function passo(t) {
+    const p = Math.min(1, (t - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    count.textContent = String(Math.round(e * 100)).padStart(3, '0');
+    fill.style.width = (e * 100) + '%';
+    if (p < 1) return requestAnimationFrame(passo);
+    document.getElementById('loader').classList.add('out');
+    document.body.classList.add('intro');
+    setTimeout(() => document.body.classList.add('ready'), 900);
+    setTimeout(() => document.body.classList.remove('locked'), reduz ? 200 : 1500);
+  })(t0);
+}
+
+addEventListener('resize', layout);
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0);
+layout();
+requestAnimationFrame(quadro);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(abertura);
+</script>
+</body>
 </html>
